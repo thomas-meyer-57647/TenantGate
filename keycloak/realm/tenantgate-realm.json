@@ -1,0 +1,235 @@
+{
+  "realm": "tenantgate",
+  "enabled": true,
+  "displayName": "TenantGate",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "eventsEnabled": true,
+  "eventsListeners": [
+    "jboss-logging",
+    "tenantgate-audit-listener"
+  ],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "tenant_admin",
+        "description": "Verwaltet einen Mandanten innerhalb von TenantGate"
+      },
+      {
+        "name": "editor",
+        "description": "Darf fachliche Daten im eigenen Mandanten ändern"
+      },
+      {
+        "name": "viewer",
+        "description": "Darf fachliche Daten im eigenen Mandanten lesen"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "tenantgate-frontend",
+      "name": "TenantGate Frontend",
+      "description": "Public client for the local React frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:5173",
+      "baseUrl": "/",
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "profile",
+        "email",
+        "roles",
+        "web-origins"
+      ],
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "tenant_id",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "department",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "department",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "department",
+            "jsonType.label": "String",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "risk_level",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "risk_level",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "risk_level",
+            "jsonType.label": "String",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "permissions",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "permissions",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "permissions",
+            "jsonType.label": "String",
+            "multivalued": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "tenantgate-audit-listener",
+      "name": "TenantGate Audit Listener",
+      "description": "Confidential client for forwarding Keycloak events to the audit service",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "tenantgate-audit-secret",
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "tenantgate-legacy-user-reader",
+      "name": "TenantGate Legacy User Reader",
+      "description": "Confidential client for reading legacy users from the legacy-user-service",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "tenantgate-legacy-reader-secret",
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "tenantgate-project-service",
+      "name": "TenantGate Project Service",
+      "description": "Confidential client for service-to-service calls from project-service to document-service",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "tenantgate-project-secret",
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "demo-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "email": "demo-admin@tenantgate.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "tenant_admin",
+        "editor",
+        "viewer"
+      ],
+      "requiredActions": [
+        "tenantgate-profile-confirmation"
+      ],
+      "attributes": {
+        "tenant_id": [
+          "tenant-alpha"
+        ],
+        "department": [
+          "platform"
+        ],
+          "risk_level": [
+            "low"
+          ],
+          "step_up_code": [
+            "246810"
+          ],
+          "permissions": [
+            "tenant:read",
+            "tenant:write"
+        ]
+      }
+    },
+    {
+      "username": "demo-viewer",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Viewer",
+      "email": "demo-viewer@tenantgate.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-viewer",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "viewer"
+      ],
+      "attributes": {
+        "tenant_id": [
+          "tenant-beta"
+        ],
+        "department": [
+          "operations"
+        ],
+        "risk_level": [
+          "medium"
+        ],
+        "permissions": [
+          "tenant:read"
+        ]
+      }
+    }
+  ]
+}

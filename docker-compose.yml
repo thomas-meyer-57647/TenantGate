@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tenantgate-postgres
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    ports:
+      - "5432:5432"
+    volumes:
+      - tenantgate-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.6
+    container_name: tenantgate-keycloak
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KC_HTTP_PORT: 8080
+      KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      TENANTGATE_AUDIT_SERVICE_URL: http://host.docker.internal:8080
+      TENANTGATE_AUDIT_TOKEN_URL: http://localhost:8080/realms/tenantgate/protocol/openid-connect/token
+      TENANTGATE_AUDIT_CLIENT_ID: tenantgate-audit-listener
+      TENANTGATE_AUDIT_CLIENT_SECRET: tenantgate-audit-secret
+      TENANTGATE_AUDIT_TIMEOUT_MS: 2000
+      TENANTGATE_USER_STORAGE_SOURCE: mock
+      TENANTGATE_USER_STORAGE_HTTP_BASE_URL: http://host.docker.internal:8080
+      TENANTGATE_USER_STORAGE_TOKEN_URL: http://localhost:8080/realms/tenantgate/protocol/openid-connect/token
+      TENANTGATE_USER_STORAGE_CLIENT_ID: tenantgate-legacy-user-reader
+      TENANTGATE_USER_STORAGE_CLIENT_SECRET: tenantgate-legacy-reader-secret
+      TENANTGATE_USER_STORAGE_TIMEOUT_MS: 2000
+      TENANTGATE_PROJECT_SERVICE_CLIENT_ID: tenantgate-project-service
+      TENANTGATE_PROJECT_SERVICE_CLIENT_SECRET: tenantgate-project-secret
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/realm:/opt/keycloak/data/import:ro
+      - ./keycloak/providers:/opt/keycloak/providers:ro
+
+volumes:
+  tenantgate-postgres-data:
